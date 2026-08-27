@@ -19,6 +19,12 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <time.h>
+
+// Define DEBUG if not already defined (needed for LOG macros)
+#ifndef DEBUG
+#define DEBUG 0
+#endif
+
 #include "log.h"
 
 // Define missing GL constants if not available
