@@ -21,6 +21,21 @@
 #include <time.h>
 #include "log.h"
 
+// Define missing GL constants if not available
+#ifndef GL_PROGRAM_BINARY_IMG
+#define GL_PROGRAM_BINARY_IMG 0x8C40
+#endif
+
+#ifndef GL_PROGRAM_BINARY_FORMAT_QCOM
+#define GL_PROGRAM_BINARY_FORMAT_QCOM 0x8C3E
+#endif
+
+#ifndef GL_OES_get_program_binary
+#define GL_PROGRAM_BINARY_LENGTH 0x8741
+#define GL_NUM_PROGRAM_BINARY_FORMATS 0x87FE
+#define GL_PROGRAM_BINARY_FORMATS 0x87FF
+#endif
+
 #pragma pack(push, 1)
 struct ProgramBinaryHeader {
     static constexpr uint32_t MAGIC = 0xB1AAAA00;
