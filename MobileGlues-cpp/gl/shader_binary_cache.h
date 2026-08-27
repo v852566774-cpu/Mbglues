@@ -16,6 +16,10 @@
 #include <atomic>
 #include <mutex>
 #include <fstream>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <time.h>
+#include "log.h"
 
 #pragma pack(push, 1)
 struct ProgramBinaryHeader {
@@ -73,11 +77,11 @@ public:
         }
         
         if (!g_supports_img_binary && !g_supports_oes_binary) {
-            LOG_W("No program binary support detected! Shaders will recompile each run.")
+            LOG_W("No program binary support detected! Shaders will recompile each run.");
         } else if (g_supports_img_binary) {
-            LOG_D("GL_IMG_program_binary supported (PowerVR optimized)")
+            LOG_D("GL_IMG_program_binary supported (PowerVR optimized)");
         } else {
-            LOG_D("GL_OES_get_program_binary supported (OpenGL ES standard)")
+            LOG_D("GL_OES_get_program_binary supported (OpenGL ES standard)");
         }
     }
     
@@ -111,7 +115,7 @@ public:
         glGetProgramiv(program, GL_PROGRAM_BINARY_LENGTH, &binaryLength);
         
         if (binaryLength <= 0) {
-            LOG_E("Program %u has no binary data", program)
+            LOG_E("Program %u has no binary data", program);
             return false;
         }
         
@@ -151,10 +155,10 @@ public:
         if (file.is_open()) {
             file.write((const char*)cached_data.data(), cached_data.size());
             file.close();
-            LOG_D("Cached program binary to: %s (%d bytes)", filepath.c_str(), binaryLength)
+            LOG_D("Cached program binary to: %s (%d bytes)", filepath.c_str(), binaryLength);
             return true;
         } else {
-            LOG_W("Failed to write cache file: %s", filepath.c_str())
+            LOG_W("Failed to write cache file: %s", filepath.c_str());
             return false;
         }
     }
@@ -173,14 +177,14 @@ public:
         auto it = g_binary_cache.find(cache_key);
         if (it != g_binary_cache.end()) {
             cached_data = &it->second;
-            LOG_D("Loaded program binary from memory cache")
+            LOG_D("Loaded program binary from memory cache");
         } else {
             // Try disk cache
             std::string filepath = g_cache_dir + "/" + cache_key + ".bin";
             std::ifstream file(filepath, std::ios::binary);
             
             if (!file.is_open()) {
-                LOG_D("No cached binary for key: %s", cache_key.c_str())
+                LOG_D("No cached binary for key: %s", cache_key.c_str());
                 return false;
             }
             
@@ -195,13 +199,13 @@ public:
             
             // Validate header
             if (file_size < sizeof(ProgramBinaryHeader)) {
-                LOG_E("Cache file corrupted (too small): %s", filepath.c_str())
+                LOG_E("Cache file corrupted (too small): %s", filepath.c_str());
                 return false;
             }
             
             ProgramBinaryHeader* header = (ProgramBinaryHeader*)file_data.data();
             if (!header->IsValid()) {
-                LOG_E("Invalid cache file header: %s", filepath.c_str())
+                LOG_E("Invalid cache file header: %s", filepath.c_str());
                 return false;
             }
             
@@ -210,12 +214,12 @@ public:
             g_binary_formats[cache_key] = header->binaryFormat;
             cached_data = &g_binary_cache[cache_key];
             
-            LOG_D("Loaded program binary from disk: %s (%u bytes)", filepath.c_str(), header->binarySize)
+            LOG_D("Loaded program binary from disk: %s (%u bytes)", filepath.c_str(), header->binarySize);
         }
         
         // Load binary into program
         if (!cached_data || cached_data->size() < sizeof(ProgramBinaryHeader)) {
-            LOG_E("Invalid cached data")
+            LOG_E("Invalid cached data");
             return false;
         }
         
@@ -231,12 +235,12 @@ public:
         
         if (link_status == GL_TRUE) {
             g_program_keys[program] = cache_key;
-            LOG_D("Program %u loaded from binary cache successfully", program)
+            LOG_D("Program %u loaded from binary cache successfully", program);
             return true;
         } else {
             GLchar infoLog[512];
             glGetProgramInfoLog(program, sizeof(infoLog), nullptr, infoLog);
-            LOG_E("Program %u binary link failed: %s", program, infoLog)
+            LOG_E("Program %u binary link failed: %s", program, infoLog);
             return false;
         }
     }
